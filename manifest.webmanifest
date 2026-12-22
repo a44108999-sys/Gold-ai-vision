@@ -1,0 +1,10 @@
+{
+  "name": "Gold AI Vision",
+  "short_name": "Gold AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "lang": "ar",
+  "dir": "rtl"
+}

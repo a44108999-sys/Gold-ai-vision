@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title>Gold AI Vision</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#080b10;--panel:#111923;--line:#273443;--gold:#e8bd54;--muted:#a9b3bf;--green:#25d37b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#253142 0,#080b10 48%);color:#f5f7fa;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:auto;padding:18px 15px 36px}
+header{display:flex;align-items:center;gap:12px;padding:10px 2px 20px}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#ffe28a,#ad761b);display:grid;place-items:center;color:#17120a;font-size:25px;font-weight:900}
+h1{font-size:22px;margin:0;color:var(--gold)}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.card{background:linear-gradient(150deg,#151f2b,#0d131b);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 12px 28px #0005}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.status{color:#7cf0ad;background:#103321;border:1px solid #1d7544;border-radius:30px;padding:6px 12px;font-size:12px}
+h2{font-size:16px;margin:0 0 12px}p{color:var(--muted);font-size:13px;line-height:1.7}
+.preview{background:#05080c;border:1px dashed #536171;border-radius:15px;min-height:210px;overflow:hidden;display:grid;place-items:center;position:relative}
+video,img#still{width:100%;max-height:360px;object-fit:contain;display:none}
+.placeholder{text-align:center;color:#9ba8b6;padding:30px 12px}.placeholder b{display:block;color:#e9c568;font-size:40px;margin-bottom:8px}
+button,.filelabel{border:0;border-radius:13px;padding:13px 15px;font-size:14px;font-weight:750;cursor:pointer}
+.primary{background:linear-gradient(100deg,#ffe18a,#c38a28);color:#17120a;width:100%;margin-top:12px}
+.secondary{background:#202c3a;color:#f3f5f7;border:1px solid #35475a;flex:1}
+.actions{display:flex;gap:9px;margin-top:10px}.filelabel{text-align:center;display:block;background:#202c3a;color:#fff;border:1px solid #35475a;flex:1}
+input[type=file]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#0b1119;border:1px solid var(--line);border-radius:13px;padding:12px 6px;text-align:center}
+.tile strong{display:block;color:var(--gold);font-size:17px}.tile span{font-size:12px;color:var(--muted)}
+.signal{text-align:center;padding:18px 10px}.signal .wait{display:inline-block;border:1px solid #a9791d;background:#3a2a0d;color:#ffd36a;padding:10px 35px;border-radius:40px;font-size:25px;font-weight:900}
+.signal small{display:block;color:var(--muted);margin-top:10px;line-height:1.6}
+.notice{font-size:11px;color:#d5bd83;background:#211b10;border:1px solid #59451e;border-radius:12px;padding:11px;line-height:1.7}
+footer{text-align:center;color:#6f7c89;font-size:11px;padding:14px}
+button:focus-visible,.filelabel:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">₿</div><div><h1>Gold AI Vision</h1><div class="sub">مساعد تصوير ومتابعة شارت الذهب</div></div></header>
+
+<section class="card">
+ <div class="row"><h2>المراقبة بالكاميرا</h2><span class="status" id="camStatus">متوقفة</span></div>
+ <p>وجّه كاميرا هذا الهاتف نحو شاشة الهاتف الآخر التي تعرض شارت XAUUSD في MT5.</p>
+ <div class="preview">
+  <div class="placeholder" id="placeholder"><b>◎</b>ستظهر صورة الشارت هنا</div>
+  <video id="video" autoplay playsinline></video>
+  <img id="still" alt="صورة الشارت الملتقطة">
+ </div>
+ <div class="actions">
+  <button class="secondary" id="start">تشغيل الكاميرا</button>
+  <button class="secondary" id="capture">التقاط صورة</button>
+ </div>
+ <div class="actions">
+  <label class="filelabel" for="upload">اختيار صورة من الهاتف</label>
+  <input id="upload" type="file" accept="image/*">
+  <button class="secondary" id="stop">إيقاف</button>
+ </div>
+ <button class="primary" id="analyze">تحليل الصورة</button>
+</section>
+
+<section class="card">
+ <h2>إطارات التحليل</h2>
+ <div class="tiles">
+  <div class="tile"><strong>M15</strong><span>الاتجاه</span></div>
+  <div class="tile"><strong>M5</strong><span>التأكيد</span></div>
+  <div class="tile"><strong>M1</strong><span>الدخول</span></div>
+ </div>
+</section>
+
+<section class="card signal">
+ <h2>إشارة التداول</h2>
+ <div class="wait" id="signal">انتظار</div>
+ <small id="result">لم يتم تحليل صورة بعد.</small>
+</section>
+<div class="notice">تنبيه: هذه نسخة أولية لتجربة الواجهة والكاميرا فقط. لا تتصل حالياً ببيانات السوق ولا تنفّذ تحليلاً فنياً حقيقياً؛ لذلك لا تصدر توصية شراء أو بيع. لا تستخدمها لاتخاذ قرار تداول.</div>
+<footer>Gold AI Vision · الإصدار التجريبي V1</footer>
+</main>
+<script>
+const video=document.getElementById('video'), still=document.getElementById('still');
+const placeholder=document.getElementById('placeholder'), statusEl=document.getElementById('camStatus');
+let stream=null, hasImage=false;
+function showImage(src){still.src=src;still.style.display='block';video.style.display='none';placeholder.style.display='none';hasImage=true;}
+document.getElementById('start').onclick=async()=>{
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  video.srcObject=stream;video.style.display='block';still.style.display='none';placeholder.style.display='none';
+  statusEl.textContent='الكاميرا نشطة';
+ }catch(e){alert('تعذّر فتح الكاميرا. افتح التطبيق من رابط HTTPS واسمح بإذن الكاميرا.');}
+};
+document.getElementById('capture').onclick=()=>{
+ if(!stream || !video.videoWidth){alert('شغّل الكاميرا أولاً.');return;}
+ const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;
+ c.getContext('2d').drawImage(video,0,0);showImage(c.toDataURL('image/jpeg',.9));
+};
+document.getElementById('stop').onclick=()=>{
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+ video.srcObject=null;video.style.display='none';statusEl.textContent='متوقفة';
+ if(!hasImage)placeholder.style.display='block';
+};
+document.getElementById('upload').onchange=e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>showImage(r.result);r.readAsDataURL(f);
+};
+document.getElementById('analyze').onclick=()=>{
+ if(!hasImage){alert('التقط صورة للشارت أو اختر صورة أولاً.');return;}
+ document.getElementById('signal').textContent='انتظار';
+ document.getElementById('result').textContent='تم تحميل الصورة في الواجهة، لكن محرك التحليل الفني غير مفعّل في هذه النسخة. لا توجد إشارة تداول موثوقة.';
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
